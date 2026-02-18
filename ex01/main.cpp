@@ -6,17 +6,85 @@
 /*   By: manuelfe <manuelfe@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 18:52:53 by manuelfe          #+#    #+#             */
-/*   Updated: 2025/12/29 19:29:10 by manuelfe         ###   ########.fr       */
+/*   Updated: 2026/02/18 22:34:05 by manuelfe         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "PhoneBook.hpp"
 #include <iostream>
-#include <iomanip>
 #include <stdlib.h>
-#include <unistd.h>
-#include <string.h>
-#include <sstream>
+#include <limits>
+
+std::string	ft_select_option(void)
+{
+	std::cout << "Type your option (ADD, SEARCH, EXIT...)";
+	std::string selection;
+	if (!(std::cin >> selection))
+		return "";
+	return selection;
+}
+
+void	ft_calculate_index(int *index)
+{
+	if ((*index) >= 0 && (*index) < MAX_CONTACT - 1)
+		(*index)++;
+	else
+		(*index) = 0;
+}
+
+int	ft_select_index(PhoneBook phoneBook)
+{
+	int indexSelected;
+
+	std::cout << "Insert index of contact: ";
+	if (!(std::cin >> indexSelected))
+	{
+		std::cin.clear();
+		std::cin.ignore(10000,'\n');
+		std::cout<<"Not valid.\n";
+		return -1;
+	}
+	else if ((indexSelected >= 0 && indexSelected <= MAX_CONTACT - 1) && (phoneBook.getFNContact(indexSelected) != ""))
+		return indexSelected;
+	else
+	{
+		std::cout<<"Index out of range.\n";
+		return -1;
+	}
+
+}
+
+std::string	get_input(std::string msg)
+{
+	std::string text;
+
+	std::cout << msg;
+	while (text.empty())
+	{
+		if (!std::getline(std::cin, text))
+		{
+			if (std::cin.eof())
+				return "";
+			else
+				std::cin.clear();
+		}
+		if(text.empty())
+		{
+			std::cout<<"This field can not be empty.\n";
+			std::cout << msg;
+		}
+	}
+	return text;
+}
+
+void	print_contact(PhoneBook phoneBook, int selection)
+{
+	std::cout<<"First name: "<<phoneBook.getFNContact(selection)<<std::endl;
+	std::cout<<"Last name: "<<phoneBook.getLNContact(selection)<<std::endl;
+	std::cout<<"Nick name: "<<phoneBook.getNMContact(selection)<<std::endl;
+	std::cout<<"Phone number: "<<phoneBook.getPHContact(selection)<<std::endl;
+	std::cout<<"Darkest secret: "<<phoneBook.getDSContact(selection)<<std::endl;
+}
 
 int main(void)
 {
@@ -24,140 +92,66 @@ int main(void)
 	PhoneBook phoneBook;
 
 	index = -1;
-	std::string selection;
 	while (1)
 	{
-		if (std::cin.eof())
+		std::string selection = ft_select_option();
+		if (selection.empty())
 		{
-    		std::cin.clear();
+			std::cout << "Bye!" << std::endl;
+			break;
 		}
-		std::cout << "Teclea tu opción (ADD, SEARCH, EXIT...)";
-		std::string selection;
-		std::cin >> selection;
 		std::system("clear");
 		if (selection == "ADD")
 		{
-			if (index >= 0 && index < 7)
-				index++;
-			else
-				index = 0;
+			ft_calculate_index(&index);
 			std::system("clear");
-			std::string first;
-			std::cin.ignore();
-			std::cout << "Inserta tu nombre: ";
-			while (first.empty())
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			std::string first = get_input("Insert your Name:");
+			if (first.empty())
 			{
-				//std::getline(std::cin, first);
-				if (!std::getline(std::cin, first))
-				{
-					if (std::cin.eof())
-						return 0;
-				}
-				if(first.empty())
-				{
-					std::cout<<"No puedes dejar Nombre vacío.\n";
-					std::cout << "Inserta tu nombre: ";
-				}
+				std::cout << "Bye!" << std::endl;
+				break;
 			}
-			std::string last;
-			std::cout << "Inserta tu apellido: ";
-			while (last.empty())
+			std::string last = get_input("Insert your Surname: ");
+			if (last.empty())
 			{
-				if (!std::getline(std::cin, last))
-				{
-					if (std::cin.eof())
-						return 0;
-				}
-				if(last.empty())
-				{
-					std::cout<<"No puedes dejar Apellido vacío.\n";
-					std::cout << "Inserta tu apellido: ";
-				}
+				std::cout << "Bye!" << std::endl;
+				break;
 			}
-			std::string nick;
-			std::cout << "Inserta tu nickname: ";
-			while (nick.empty())
+			std::string nick = get_input("Insert your Nickname: ");
+			if (nick.empty())
 			{
-				if (!std::getline(std::cin, nick))
-				{
-					if (std::cin.eof())
-						return 0;
-				}
-				if(nick.empty())
-				{
-					std::cout<<"No puedes dejar Nickname vacío.\n";
-					std::cout << "Inserta tu Nickname: ";
-				}
+				std::cout << "Bye!" << std::endl;
+				break;
 			}
-			std::string phone;
-			std::cout << "Inserta tu número de teléfono: ";
-			while (phone.empty())
+			std::string phone = get_input("Insert your phone number: ");
+			if (phone.empty())
 			{
-				if (!std::getline(std::cin, phone))
-				{
-					if (std::cin.eof())
-						return 0;
-				}
-				if(phone.empty())
-				{
-					std::cout<<"No puedes dejar Teléfono vacío.\n";
-					std::cout << "Inserta tu número de teléfono: ";
-				}
+				std::cout << "Bye!" << std::endl;
+				break;
 			}
-			std::string secret;
-			std::cout << "Inserta tu secreto mas oscuro: ";
-			while (secret.empty())
+			std::string secret = get_input("Insert your darkest secret: ");
+			if (secret.empty())
 			{
-				if (!std::getline(std::cin, secret))
-				{
-					if (std::cin.eof())
-						return 0;
-				}
-				if(secret.empty())
-				{
-					std::cout<<"No puedes dejar Secret vacío.\n";
-					std::cout << "Inserta tu secreto mas oscuro: ";
-				}
+				std::cout << "Bye!" << std::endl;
+				break;
 			}
 			phoneBook.addContact(index, first,last,nick,phone,secret);
-
 		}
 		if (selection == "SEARCH")
 		{
 			std::system("clear");
 			phoneBook.printContacts();
-			int indexSelected;
-			std::cout << "Selecciona el índice del contacto: ";
-			if (!(std::cin >> indexSelected))
+			int	selection_contact = ft_select_index(phoneBook);
+			if (selection_contact >= 0)
 			{
-				std::cin.clear();
-				std::cin.ignore(10000,'\n');
-				std::cout<<"Indice no válido.\n";
-			}
-			else if (indexSelected < 0|| indexSelected > 7 || phoneBook.getFNContact(indexSelected) == "")
-			{
-				std::cout<<"Indice fuera de rango.\n";
-			}
-			else
-			{
-				std::cin.ignore();
+				std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 				std::system("clear");
-				std::cout<<"First name: "<<phoneBook.getFNContact(indexSelected)<<std::endl;
-				std::cout<<"Last name: "<<phoneBook.getLNContact(indexSelected)<<std::endl;
-				std::cout<<"Nick name: "<<phoneBook.getNMContact(indexSelected)<<std::endl;
-				std::cout<<"Phone number: "<<phoneBook.getPHContact(indexSelected)<<std::endl;
-				std::cout<<"Darkest secret: "<<phoneBook.getDSContact(indexSelected)<<std::endl;
+				print_contact(phoneBook, selection_contact);
 			}
 		}
 		if (selection == "EXIT")
 		{
-			std::cout << "Bye!" <<std::endl;
-			break;
-		}
-		if (!std::getline(std::cin, selection))
-		{
-			if (std::cin.eof())
-                std::cin.clear();
 			std::cout << "Bye!" <<std::endl;
 			break;
 		}

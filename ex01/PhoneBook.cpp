@@ -6,7 +6,7 @@
 /*   By: manuelfe <manuelfe@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 21:05:59 by manuelfe          #+#    #+#             */
-/*   Updated: 2025/12/29 19:29:01 by manuelfe         ###   ########.fr       */
+/*   Updated: 2026/02/18 21:03:35 by manuelfe         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,7 @@ void PhoneBook::printContacts()
 	<<"|"<<std::setw(10)<<"Nick name"
 	<<"|\n"<<spacer;
 	int	i = 0;
-	while (i < 8)
+	while (i <= MAX_CONTACT - 1)
 	{
 		if (contactos[i].getFirstName() != "")
 		{
